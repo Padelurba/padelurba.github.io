@@ -10,9 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pádel Admin">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="icon" type="image/png" sizes="192x192" href="../icon-192.png?v=2">
-<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
-<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@1,62..125,800..900&display=swap">
 <style>
@@ -23,7 +23,7 @@ iframe{display:block;border:0;width:100%;height:100%}
 #splash.out{opacity:0;pointer-events:none}
 #splash h1{margin:0 0 34px;font-weight:900;font-style:italic;font-stretch:118%;text-transform:uppercase;font-size:3.1rem;letter-spacing:-.01em;line-height:.95;text-shadow:0 6px 24px rgba(5,20,50,.35);animation:spIn .7s ease both}
 #splash h1 span{display:block;color:#cfee2f}
-#splash .tile{position:relative;width:150px;height:150px;border-radius:38px;background:linear-gradient(145deg,#e4f76a 0%,#cfee2f 45%,#a9c71c 100%);box-shadow:0 22px 50px rgba(4,18,48,.45),0 0 0 10px rgba(207,238,47,.08),inset 0 2px 0 rgba(255,255,255,.55);display:grid;place-items:center;animation:spIn .7s .1s ease both,spFloat 3s 1s ease-in-out infinite}
+#splash .tile{position:relative;width:150px;height:150px;border-radius:38px;background:linear-gradient(145deg,#ffb15c 0%,#f08a2e 45%,#c9641a 100%);box-shadow:0 22px 50px rgba(4,18,48,.45),0 0 0 10px rgba(240,138,46,.1),inset 0 2px 0 rgba(255,255,255,.55);display:grid;place-items:center;animation:spIn .7s .1s ease both,spFloat 3s 1s ease-in-out infinite}
 #splash .tile svg{width:132px;height:132px}
 #splash .bar{position:relative;width:170px;height:5px;margin-top:44px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;animation:spIn .7s .2s ease both}
 #splash .bar i{position:absolute;top:0;bottom:0;left:-40%;width:40%;border-radius:99px;background:linear-gradient(90deg,#9fd0ff,#cfee2f);animation:spBar 1.25s ease-in-out infinite}
@@ -52,6 +52,13 @@ function hide(){if(hid)return;hid=true;setTimeout(function(){sp.className="out";
 document.getElementById("app").addEventListener("load",function(){setTimeout(hide,300)});
 setTimeout(hide,15000);
 window.addEventListener("message",function(e){if(e.data&&e.data.padel==="fullscreen"){var d=document;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var el=d.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}}catch(x){}}});
+var dp=null,src=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
+window.addEventListener("appinstalled",function(){dp=null;if(src)try{src.postMessage({padelHost:"instalado",ok:true},"*")}catch(x){}});
+function standalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
+window.addEventListener("message",function(e){var d=e.data;if(!d)return;
+if(d.padel==="hola"){src=e.source;try{e.source.postMessage({padelHost:"estado",standalone:standalone()},"*")}catch(x){}}
+else if(d.padel==="instalar"){src=e.source;if(dp){var p=dp;dp=null;p.prompt();p.userChoice.then(function(c){try{src.postMessage({padelHost:"instalado",ok:c.outcome==="accepted"},"*")}catch(x){}})}else{try{src.postMessage({padelHost:"manual"},"*")}catch(x){}}}});
 document.getElementById("app").src=APP+"?"+p.toString();
 </script>
 </body>
