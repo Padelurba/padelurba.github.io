@@ -50,6 +50,13 @@ function hide(){if(hid)return;hid=true;setTimeout(function(){sp.className="out";
 document.getElementById("app").addEventListener("load",function(){setTimeout(hide,300)});
 setTimeout(hide,15000);
 window.addEventListener("message",function(e){if(e.data&&e.data.padel==="fullscreen"){var d=document;try{if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{var el=d.documentElement;(el.requestFullscreen||el.webkitRequestFullscreen).call(el)}}catch(x){}}});
+var dp=null,src=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e});
+window.addEventListener("appinstalled",function(){dp=null;if(src)try{src.postMessage({padelHost:"instalado",ok:true},"*")}catch(x){}});
+function standalone(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
+window.addEventListener("message",function(e){var d=e.data;if(!d)return;
+if(d.padel==="hola"){src=e.source;try{e.source.postMessage({padelHost:"estado",standalone:standalone()},"*")}catch(x){}}
+else if(d.padel==="instalar"){src=e.source;if(dp){var p=dp;dp=null;p.prompt();p.userChoice.then(function(c){try{src.postMessage({padelHost:"instalado",ok:c.outcome==="accepted"},"*")}catch(x){}})}else{try{src.postMessage({padelHost:"manual"},"*")}catch(x){}}}});
 document.getElementById("app").src=APP+"?"+p.toString();
 </script>
 </body>
